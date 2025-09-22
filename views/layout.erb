@@ -1,21 +1,23 @@
-<!DOCTYPE html lang="en-us">
+<!DOCTYPE html>
 <html>
   <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <!-- Latest compiled and minified Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/css/bootstrap.min.css" integrity="sha384-GJzZqFGwb1QTTN6wy59ffF1BuGJpLSa9DkKMp0DgiMDm4iYMj70gZWKYbI706tWS" crossorigin="anonymous">
+    <meta charset="utf-8" />
     <title>Wordguesser</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.5; }
+      .msg { margin: 0 0 1rem; padding: .5rem .75rem; border-radius: .4rem; }
+      .msg.notice { background: #eef7ff; border: 1px solid #b5d6ff; color: #124a7a; }
+      .msg.error  { background: #ffeeee; border: 1px solid #f5b5b5; color: #7a1212; }
+      .word { font-size: 2rem; letter-spacing: .35rem; margin: .5rem 0 1rem; }
+      .muted { color:#666; }
+      form { margin: 1rem 0; }
+      input[type="text"] { padding:.4rem .6rem; }
+      .btn { padding:.45rem .9rem; border:1px solid #bbb; border-radius:.5rem; background:#f7f7f7; cursor:pointer; }
+    </style>
   </head>
   <body>
-    <div class="jumbotron">
-      <h1 class="display-4">Play Wordguesser!</h1>
-    </div>
-    <div class="container">
-      <%= yield %>
-    </div>
+    <% if flash[:notice] %><div class="msg notice"><%= flash[:notice] %></div><% end %>
+    <% if flash[:error]  %><div class="msg error"><%=  flash[:error]  %></div><% end %>
+    <%= yield %>
   </body>
-</div>
-</body>
 </html>

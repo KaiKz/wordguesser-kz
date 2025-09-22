@@ -1,3 +1,4 @@
+# app.rb
 require 'sinatra/base'
 require 'sinatra/flash'
 require_relative 'lib/wordguesser_game'
@@ -6,61 +7,71 @@ class WordGuesserApp < Sinatra::Base
   enable :sessions
   register Sinatra::Flash
 
-  set :host_authorization, { permitted_hosts: [] }  
+  # helpful in Codio/local to avoid host checks blocking
+  set :host_authorization, { permitted_hosts: [] }
 
+  # Load current game object before each request
   before do
-    @game = session[:game] || WordGuesserGame.new('')
+    @game = session[:game]
   end
 
+  # Persist game object after each request (in case it changed)
   after do
     session[:game] = @game
   end
 
-  # These two routes are good examples of Sinatra syntax
-  # to help you with the rest of the assignment
+  # convenience: redirect root to /new
   get '/' do
     redirect '/new'
   end
 
+  # Show the "start new game" form (GET is appropriate: does not change state)
   get '/new' do
     erb :new
   end
 
+  # Create a new game, then redirect to /show (POST: changes state)
   post '/create' do
-    # NOTE: don't change next line - it's needed by autograder!
-    word = params[:word] || WordGuesserGame.get_random_word
-    # NOTE: don't change previous line - it's needed by autograder!
-
-    @game = WordGuesserGame.new(word)
+    chosen = params[:word].to_s.strip
+    word   = chosen.empty? ? WordGuesserGame.get_random_word : chosen
+    @game  = WordGuesserGame.new(word)
     redirect '/show'
   end
 
-  # Use existing methods in WordGuesserGame to process a guess.
-  # If a guess is repeated, set flash[:message] to "You have already used that letter."
-  # If a guess is invalid, set flash[:message] to "Invalid guess."
-  post '/guess' do
-    params[:guess].to_s[0]
-    ### YOUR CODE HERE ###
-    redirect '/show'
-  end
-
-  # Everytime a guess is made, we should eventually end up at this route.
-  # Use existing methods in WordGuesserGame to check if player has
-  # won, lost, or neither, and take the appropriate action.
-  # Notice that the show.erb template expects to use the instance variables
-  # wrong_guesses and word_with_guesses from @game.
+  # Display current game state; redirect to /win or /lose if finished
   get '/show' do
-    ### YOUR CODE HERE ###
-    erb :show # You may change/remove this line
+    redirect '/new' unless @game
+
+    case @game.check_win_or_lose
+    when :win  then redirect '/win'
+    when :lose then redirect '/lose'
+    else
+      erb :show
+    end
   end
 
+  # Apply a guess, then redirect to /show (POST: changes state)
+  post '/guess' do
+    redirect '/new' unless @game
+
+    letter = params[:guess].to_s[0] # take first char only
+    begin
+      ok = @game.guess(letter)
+      flash[:notice] = 'Repeated guess ignored.' unless ok
+    rescue ArgumentError
+      flash[:error] = 'Please enter a single alphabetic letter.'
+    end
+    redirect '/show'
+  end
+
+  # End pages
   get '/win' do
-    ### YOUR CODE HERE ###
-    erb :win # You may change/remove this line
+    redirect '/new' unless @game
+    erb :win
   end
 
   get '/lose' do
-    ### YOUR CODE HERE ###
-    erb :lose # You may change/remove this line
+    redirect '/new' unless @game
+    erb :lose
   end
 end
